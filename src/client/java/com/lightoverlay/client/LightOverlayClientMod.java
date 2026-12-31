@@ -29,6 +29,7 @@ public final class LightOverlayClientMod implements ClientModInitializer {
 	);
 
 	public static KeyMapping toggleKey;
+	private static boolean toggleKeyHeld = false;
 
 	@Override
 	public void onInitializeClient() {
@@ -60,29 +61,40 @@ public final class LightOverlayClientMod implements ClientModInitializer {
 	/**
 	 * Handles raw keyboard press before vanilla key processing so Alt+L (or configured modifier+key)
 	 * toggles the overlay cleanly without triggering vanilla Advancements (L).
+	 * Uses vanilla {@link KeyMapping#matches(KeyEvent)} and MC 26.3+ SDL3 {@code KeyEvent.has*Down()}
+	 * helpers for full cross-version compatibility across 26.3 and 26.4.1+.
 	 * Returns true if consumed.
 	 */
 	public static boolean onRawKeyPress(int action, KeyEvent event) {
-		if (action != InputConstants.PRESS || event == null || toggleKey == null) {
+		if (event == null || toggleKey == null) {
 			return false;
 		}
+		if (!toggleKey.matches(event)) {
+			return false;
+		}
+		if (action == InputConstants.RELEASE) {
+			toggleKeyHeld = false;
+			return false;
+		}
+		if (action != InputConstants.PRESS) {
+			return false;
+		}
+
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.level == null || mc.player == null || mc.gui.screen() != null) {
 			return false;
 		}
 
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(toggleKey);
-		if (bound == null || bound.getType() != InputConstants.Type.KEYBOARD) {
-			return false;
-		}
-		if (bound.getValue() != event.key()) {
+		LightOverlayConfig cfg = LightOverlayConfigManager.get();
+		if (!cfg.toggleModifier.matches(event.hasShiftDown(), event.hasControlDown(), event.hasAltDown())) {
 			return false;
 		}
 
-		LightOverlayConfig cfg = LightOverlayConfigManager.get();
-		if (!cfg.toggleModifier.matches(event.modifiers())) {
-			return false;
+		// Suppress OS key-repeat events while the shortcut is held down
+		if (toggleKeyHeld) {
+			return true;
 		}
+		toggleKeyHeld = true;
 
 		LightOverlayConfig updated = cfg.copy();
 		updated.enabled = !updated.enabled;
@@ -95,8 +107,8 @@ public final class LightOverlayClientMod implements ClientModInitializer {
 		}
 
 		Component modeLabel = updated.displayMode == DisplayMode.NUMBERS
-			? Component.translatableWithFallback("lightoverlay.mode.numbers", "Numbers")
-			: Component.translatableWithFallback("lightoverlay.mode.symbols", "Symbols (O/X)");
+			? Component.translatableWithFallback("lightoverlay.mode.numbers", "Numbers (0-15)")
+			: Component.translatableWithFallback("lightoverlay.mode.symbols", "Spawn Safety (○ / ×)");
 		Component statusMsg = updated.enabled
 			? Component.translatableWithFallback("message.lightoverlay.toggled_on", "Light Level Overlay: ON (%s)", modeLabel)
 			: Component.translatableWithFallback("message.lightoverlay.toggled_off", "Light Level Overlay: OFF");

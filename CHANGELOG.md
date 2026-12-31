@@ -2,6 +2,11 @@
 
 All notable changes to **Light Level Overlay** (`lightoverlay`) are documented in this file.
 
+## [1.0.1+mc26.x] - 2027-01-01
+### Fixed
+- Fixed in-game toggle shortcut (`Alt + L` / `Ctrl + L` / `Shift + L`) not triggering on Minecraft 26.3+ due to SDL3 modifier bitmasks (`MOD_ALT = 0x0300`, `MOD_CONTROL = 0x00C0`, `MOD_SHIFT = 0x0003`) replacing legacy GLFW modifier constants.
+- Switched key matching to vanilla `KeyMapping.matches(KeyEvent)` and `KeyEvent.hasAltDown()` / `hasControlDown()` / `hasShiftDown()` with left/right modifier support and key-repeat suppression.
+
 ## [1.0.0+mc26.x] - 2027-01-01
 ### Added
 - Ground light-level overlay rendered flat over default block textures with two display modes: **Spawn Safety (`○ / ×`)** (green `○` safe, yellow `×` night-spawnable, red `×` always-spawnable) and **Light Level Numbers (`0–15`)**.

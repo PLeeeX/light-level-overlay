@@ -207,14 +207,28 @@ public final class LightOverlayVerificationSuite {
 	}
 
 	private static void testModifierKeyMatching() {
-		assertTrue(ModifierKey.ALT.matches(0x0004), "Alt matches GLFW_MOD_ALT");
-		assertTrue(ModifierKey.ALT.matches(0x0004 | 0x0010), "Alt matches even with CapsLock bit");
+		// SDL3 modifier bitmasks used by MC 26.3+ InputConstants:
+		// LSHIFT=0x0001, RSHIFT=0x0002, LCTRL=0x0040, RCTRL=0x0080, LALT=0x0100, RALT=0x0200, NUMLOCK=0x1000, CAPSLOCK=0x2000
+		assertTrue(ModifierKey.ALT.matches(0x0100), "Alt matches Left Alt (SDL 0x0100)");
+		assertTrue(ModifierKey.ALT.matches(0x0200), "Alt matches Right Alt (SDL 0x0200)");
+		assertTrue(ModifierKey.ALT.matches(0x0300), "Alt matches both Alt keys (SDL 0x0300)");
+		assertTrue(ModifierKey.ALT.matches(0x0100 | 0x2000 | 0x1000), "Alt matches even with CapsLock & NumLock active");
 		assertFalse(ModifierKey.ALT.matches(0x0000), "Plain L does not trigger Alt+L");
-		assertFalse(ModifierKey.ALT.matches(0x0001 | 0x0004), "Shift+Alt does not trigger Alt-only");
-		assertTrue(ModifierKey.CTRL.matches(0x0002), "Ctrl matches GLFW_MOD_CONTROL");
-		assertTrue(ModifierKey.SHIFT.matches(0x0001), "Shift matches GLFW_MOD_SHIFT");
+		assertFalse(ModifierKey.ALT.matches(0x0001 | 0x0100), "Shift+Alt does not trigger Alt-only");
+		assertTrue(ModifierKey.CTRL.matches(0x0040), "Ctrl matches Left Ctrl (SDL 0x0040)");
+		assertTrue(ModifierKey.CTRL.matches(0x0080), "Ctrl matches Right Ctrl (SDL 0x0080)");
+		assertTrue(ModifierKey.SHIFT.matches(0x0001), "Shift matches Left Shift (SDL 0x0001)");
+		assertTrue(ModifierKey.SHIFT.matches(0x0002), "Shift matches Right Shift (SDL 0x0002)");
 		assertTrue(ModifierKey.NONE.matches(0x0000), "None matches unmodified key");
-		assertFalse(ModifierKey.NONE.matches(0x0004), "None rejects Alt-modified key");
+		assertTrue(ModifierKey.NONE.matches(0x2000), "None matches unmodified key with CapsLock");
+		assertFalse(ModifierKey.NONE.matches(0x0100), "None rejects Alt-modified key");
+
+		// Boolean overload used by KeyEvent.hasShiftDown() / hasControlDown() / hasAltDown()
+		assertTrue(ModifierKey.ALT.matches(false, false, true), "Boolean Alt matches");
+		assertFalse(ModifierKey.ALT.matches(true, false, true), "Boolean Shift+Alt rejected by ALT");
+		assertTrue(ModifierKey.CTRL.matches(false, true, false), "Boolean Ctrl matches");
+		assertTrue(ModifierKey.SHIFT.matches(true, false, false), "Boolean Shift matches");
+		assertTrue(ModifierKey.NONE.matches(false, false, false), "Boolean None matches");
 	}
 
 	private static void testCommandRegistrationAndPermissions() {
