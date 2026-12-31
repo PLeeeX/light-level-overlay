@@ -103,15 +103,17 @@ public final class LightSpawnRules {
 
 		BlockPos feetPos = groundPos.above();
 		BlockState feetState = level.getBlockState(feetPos);
-		if (feetState.getLightEmission() > 0) {
-			return false;
-		}
-		if (!NaturalSpawner.isValidEmptySpawnBlock(level, feetPos, feetState, feetState.getFluidState(), EntityTypes.ZOMBIE)) {
+		// Require the block directly above the ground surface to be an air block (includes cave_air/void_air),
+		// preventing overlays from appearing under stairs, slabs, torches, carpets, fences, or roofs.
+		if (!feetState.isAir()) {
 			return false;
 		}
 
 		BlockPos headPos = feetPos.above();
 		BlockState headState = level.getBlockState(headPos);
+		if (!headState.getCollisionShape(level, headPos).isEmpty()) {
+			return false;
+		}
 		return NaturalSpawner.isValidEmptySpawnBlock(level, headPos, headState, headState.getFluidState(), EntityTypes.ZOMBIE);
 	}
 
