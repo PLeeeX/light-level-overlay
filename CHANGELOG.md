@@ -2,6 +2,10 @@
 
 All notable changes to **Light Level Overlay** (`lightoverlay`) are documented in this file.
 
+## [1.0.2+mc26.x] - 2027-01-01
+### Changed
+- Halved the thickness of elevated block side edge rims, downward overhang lips, and exposed top-edge accent borders for cleaner visuals while preserving bottom-up readability.
+
 ## [1.0.1+mc26.x] - 2027-01-01
 ### Fixed
 - Fixed in-game toggle shortcut (`Alt + L` / `Ctrl + L` / `Shift + L`) not triggering on Minecraft 26.3+ due to SDL3 modifier bitmasks (`MOD_ALT = 0x0300`, `MOD_CONTROL = 0x00C0`, `MOD_SHIFT = 0x0003`) replacing legacy GLFW modifier constants.

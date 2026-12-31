@@ -302,11 +302,11 @@ public final class LightOverlayRenderer {
 		int b,
 		int a
 	) {
-		float yBot = y + 0.85F;
+		float yBot = y + 0.928F;
 		float yTop = y + 1.006F;
 		float lipY = y + 0.996F;
 		float out = 0.005F;
-		float lipOut = 0.040F;
+		float lipOut = 0.020F;
 
 		// North face (-Z)
 		if ((exposedEdges & LightSpawnRules.EDGE_NORTH) != 0) {
@@ -390,7 +390,7 @@ public final class LightOverlayRenderer {
 		int b,
 		int a
 	) {
-		float w = 0.045F;
+		float w = 0.0225F;
 		if ((exposedEdges & LightSpawnRules.EDGE_NORTH) != 0) {
 			emitQuadSolid(vc, pose, x, y, z, x, y, z + w, x + 1.0F, y, z + w, x + 1.0F, y, z, r, g, b, a, 0.0F, 1.0F, 0.0F);
 		}
