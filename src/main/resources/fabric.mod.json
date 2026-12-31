@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "lightoverlay",
+  "version": "${version}",
+  "name": "Light Level Overlay",
+  "description": "Ground light level & hostile mob spawn safety overlay (Numbers and ○/× modes, elevated block edge rims, Mod Menu config, Alt+L toggle) for Minecraft Fabric 26.x.",
+  "authors": [
+    "yatztaki"
+  ],
+  "contact": {
+    "homepage": "https://github.com/PLeeeX/light-level-overlay",
+    "sources": "https://github.com/PLeeeX/light-level-overlay",
+    "issues": "https://github.com/PLeeeX/light-level-overlay/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/lightoverlay/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.lightoverlay.LightOverlayMod"
+    ],
+    "server": [
+      "com.lightoverlay.LightOverlayServerMod"
+    ],
+    "client": [
+      "com.lightoverlay.client.LightOverlayClientMod"
+    ],
+    "modmenu": [
+      "com.lightoverlay.client.modmenu.LightOverlayModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "lightoverlay.mixins.json",
+    {
+      "config": "lightoverlay.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=26.3 <27.0",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

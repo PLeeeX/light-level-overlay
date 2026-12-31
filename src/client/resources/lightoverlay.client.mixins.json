@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.lightoverlay.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ClientLevelSectionDirtyMixin",
+    "KeyboardHandlerToggleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
